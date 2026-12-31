@@ -26,7 +26,7 @@ USER_PROFILE = """
 
 def send_telegram(message):
     url = f"https://telegram.org{TELEGRAM_TOKEN}/sendMessage"
-    requests.post(url, data={"chat_id": CHAT_ID, "text": message, "parse_mode": "Markdown"})
+    requests.post(url, data={"chat_id": CHAT_ID, "text": message})
 
 def main():
     articles = []
@@ -45,9 +45,9 @@ def main():
     1. Pick ONLY scholarships open for Undergraduate/Bachelor's students from Pakistan that are Fully Funded or Need-Based.
     2. Ignore Master's-only, PhD-only, or non-eligible countries.
     3. For each matching scholarship, output:
-       - **Scholarship Name & Country**
-       - **Why it matches** (1 short line)
-       - **Link**
+       - Scholarship Name & Country
+       - Why it matches (1 short line)
+       - Link
     4. If NO scholarships match today, reply strictly with: NONE
 
     Posts:
@@ -61,7 +61,7 @@ def main():
 
     result = response.text.strip()
     if result and result != "NONE":
-        send_telegram(f"🎓 *New Matching Scholarships Found!*\n\n{result}")
+        send_telegram(f"🎓 New Matching Scholarships Found!\n\n{result}")
 
 if __name__ == "__main__":
     main()
