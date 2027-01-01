@@ -9,17 +9,17 @@ CHAT_ID = os.environ["CHAT_ID"]
 
 client = genai.Client(api_key=GEMINI_API_KEY)
 
-FEEDS = [
+SITES = [
     "https://opportunitiescorners.com",
-    "https://scholarshipscorner.website",
+    "scholarshipscorner.website",
     "https://scholarshipsads.com",
     "https://scholars4dev.com",
     "https://youthop.com",
-    "https://studyabroad.pk",
-    "https://brightscholarship.com",
-    "https://globalscholarships.com",
-    "https://scholarshiproar.com",
-    "https://eduvision.edu.pk"
+    "www.studyabroad.pk",
+    "brightscholarship.com",
+    "globalscholarships.com",
+    "scholarshiproar.com",
+    "www.eduvision.edu.pk"
 ]
 
 USER_PROFILE = """
@@ -32,14 +32,15 @@ USER_PROFILE = """
 """
 
 def send_telegram(message):
-    url = "https://telegram.org" + TELEGRAM_TOKEN + "/sendMessage"
-    requests.post(url, data={"chat_id": CHAT_ID, "text": message})
+    api_url = "https://" + "api.telegram.org/bot" + TELEGRAM_TOKEN + "/sendMessage"
+    requests.post(api_url, data={"chat_id": CHAT_ID, "text": message})
 
 def main():
     articles = []
-    for url in FEEDS:
+    for domain in SITES:
         try:
-            feed = feedparser.parse(url)
+            feed_url = "https://" + domain + "/feed/"
+            feed = feedparser.parse(feed_url)
             for entry in feed.entries[:5]:
                 articles.append(f"Title: {entry.title}\nLink: {entry.link}\nSummary: {entry.get('summary', '')[:200]}")
         except Exception:
