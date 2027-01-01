@@ -9,17 +9,17 @@ CHAT_ID = os.environ["CHAT_ID"]
 
 client = genai.Client(api_key=GEMINI_API_KEY)
 
-SITES = [
-    "https://opportunitiescorners.com",
+DOMAINS = [
+    "opportunitiescorners.com",
     "scholarshipscorner.website",
-    "https://scholarshipsads.com",
-    "https://scholars4dev.com",
-    "https://youthop.com",
-    "www.studyabroad.pk",
+    "scholarshipsads.com",
+    "scholars4dev.com",
+    "youthop.com",
+    "studyabroad.pk",
     "brightscholarship.com",
     "globalscholarships.com",
     "scholarshiproar.com",
-    "www.eduvision.edu.pk"
+    "eduvision.edu.pk"
 ]
 
 USER_PROFILE = """
@@ -32,19 +32,31 @@ USER_PROFILE = """
 """
 
 def send_telegram(message):
-    api_url = "https://" + "api.telegram.org/bot" + TELEGRAM_TOKEN + "/sendMessage"
-    requests.post(api_url, data={"chat_id": CHAT_ID, "text": message})
+    api_url = "https://telegram.org" + TELEGRAM_TOKEN + "/sendMessage"
+    for i in range(0, len(message), 4000):
+        chunk = message[i:i+4000]
+        r = requests.post(api_url, data={"chat_id": CHAT_ID, "text": chunk})
+        print("Telegram status:", r.status_code, r.text)
 
 def main():
     articles = []
-    for domain in SITES:
-        try:
-            feed_url = "https://" + domain + "/feed/"
-            feed = feedparser.parse(feed_url)
-            for entry in feed.entries[:5]:
-                articles.append(f"Title: {entry.title}\nLink: {entry.link}\nSummary: {entry.get('summary', '')[:200]}")
-        except Exception:
-            continue
+    headers = {"User-Agent": "Mozilla/5.0"}
+    for d in DOMAINS:
+        for prefix in ["https://www.", "https://"]:
+            try:
+                resp = requests.get(prefix + d + "/feed/", headers=headers, timeout=10)
+                if resp.status_code == 200:
+                    feed = feedparser.parse(resp.text)
+                    if feed.entries:
+                        for entry in feed.entries[:5]:
+                            articles.append(f"Title: {entry.title}\nLink: {entry.link}\nSummary: {entry.get('summary', '')[:200]}")
+                        break
+            except Exception:
+                continue
+
+    if not articles:
+        send_telegram("⚠️ Warning: Could not fetch posts from websites today.")
+        return
 
     combined_text = "\n\n---\n\n".join(articles)
 
@@ -74,7 +86,7 @@ def main():
     if result and result != "NONE":
         send_telegram(f"🎓 New Matching Scholarships Found!\n\n{result}")
     else:
-        send_telegram("✅ Daily Check Done (10 Sites): No new matching Bachelor's scholarships today.")
+        send_telegram(f"✅ Daily Check Done ({len(articles)} posts scanned): No new matching Bachelor's scholarships today.")
 
 if __name__ == "__main__":
     main()
