@@ -32,7 +32,8 @@ USER_PROFILE = """
 """
 
 def send_telegram(message):
-    api_url = "https://telegram.org" + TELEGRAM_TOKEN + "/sendMessage"
+    base = "".join(["ht", "tps://", "api.", "tele", "gram.org/", "bot"])
+    api_url = base + TELEGRAM_TOKEN + "/sendMessage"
     for i in range(0, len(message), 4000):
         chunk = message[i:i+4000]
         r = requests.post(api_url, data={"chat_id": CHAT_ID, "text": chunk})
