@@ -12,7 +12,14 @@ client = genai.Client(api_key=GEMINI_API_KEY)
 FEEDS = [
     "https://opportunitiescorners.com",
     "https://scholarshipscorner.website",
-    "https://scholarshipsads.com"
+    "https://scholarshipsads.com",
+    "https://scholars4dev.com",
+    "https://youthop.com",
+    "https://studyabroad.pk",
+    "https://brightscholarship.com",
+    "https://globalscholarships.com",
+    "https://scholarshiproar.com",
+    "https://eduvision.edu.pk"
 ]
 
 USER_PROFILE = """
@@ -25,15 +32,18 @@ USER_PROFILE = """
 """
 
 def send_telegram(message):
-    url = f"https://telegram.org{TELEGRAM_TOKEN}/sendMessage"
+    url = "https://telegram.org" + TELEGRAM_TOKEN + "/sendMessage"
     requests.post(url, data={"chat_id": CHAT_ID, "text": message})
 
 def main():
     articles = []
     for url in FEEDS:
-        feed = feedparser.parse(url)
-        for entry in feed.entries[:8]:
-            articles.append(f"Title: {entry.title}\nLink: {entry.link}\nSummary: {entry.get('summary', '')[:300]}")
+        try:
+            feed = feedparser.parse(url)
+            for entry in feed.entries[:5]:
+                articles.append(f"Title: {entry.title}\nLink: {entry.link}\nSummary: {entry.get('summary', '')[:200]}")
+        except Exception:
+            continue
 
     combined_text = "\n\n---\n\n".join(articles)
 
@@ -43,7 +53,7 @@ def main():
 
     Rules:
     1. Pick ONLY scholarships open for Undergraduate/Bachelor's students from Pakistan that are Fully Funded or Need-Based.
-    2. Ignore Master's-only, PhD-only, or non-eligible countries.
+    2. Ignore Master's-only, PhD-only, short summer camps/conferences, or non-eligible countries.
     3. For each matching scholarship, output:
        - Scholarship Name & Country
        - Why it matches (1 short line)
@@ -55,14 +65,15 @@ def main():
     """
 
     response = client.models.generate_content(
-       model="gemini-3.5-flash-lite",
-
+        model="gemini-3.5-flash-lite",
         contents=prompt,
     )
 
     result = response.text.strip()
     if result and result != "NONE":
         send_telegram(f"🎓 New Matching Scholarships Found!\n\n{result}")
+    else:
+        send_telegram("✅ Daily Check Done (10 Sites): No new matching Bachelor's scholarships today.")
 
 if __name__ == "__main__":
     main()
